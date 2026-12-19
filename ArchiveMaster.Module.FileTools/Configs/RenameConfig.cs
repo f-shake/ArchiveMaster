@@ -41,6 +41,11 @@ public partial class RenameConfig : ConfigBase
 
     public override void Check()
     {
+        if (Manual)
+        {
+            return;
+        }
+
         CheckDir(Dir, "操作目录");
         CheckEmpty(SearchPattern, "搜索关键词");
         if (RenameTarget == RenameTargetType.Folder)

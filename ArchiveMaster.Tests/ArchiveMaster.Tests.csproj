@@ -8,6 +8,8 @@
     <OutputType>Exe</OutputType>
     <RootNamespace>ArchiveMaster.Tests</RootNamespace>
     <AssemblyName>ArchiveMaster.Tests</AssemblyName>
+    <!-- 测试自行用超时控制，不逐点传入 TestContext 取消令牌 -->
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -17,11 +19,18 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <PackageReference Include="coverlet.collector">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\ArchiveMaster.Cli\ArchiveMaster.Cli.csproj" />
     <ProjectReference Include="..\ArchiveMaster.Core\ArchiveMaster.Core.csproj" />
+    <ProjectReference Include="..\ArchiveMaster.Core.AI\ArchiveMaster.Core.AI.csproj" />
+    <ProjectReference Include="..\ArchiveMaster.Modules\ArchiveMaster.Modules.csproj" />
+    <ProjectReference Include="..\ArchiveMaster.UI\ArchiveMaster.UI.csproj" />
     <ProjectReference Include="..\ArchiveMaster.Module.FileTools\ArchiveMaster.Module.FileTools.csproj" />
     <ProjectReference Include="..\ArchiveMaster.Module.PhotoTools\ArchiveMaster.Module.PhotoTools.csproj" />
     <ProjectReference Include="..\ArchiveMaster.Module.PhotoTagging\ArchiveMaster.Module.PhotoTagging.csproj" />

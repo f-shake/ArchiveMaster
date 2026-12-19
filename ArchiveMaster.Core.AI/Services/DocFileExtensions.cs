@@ -52,7 +52,7 @@ public static class DocFileExtensions
                 }
 
                 bool perParagraph = readUnit == TextSourceReadUnit.PerParagraph;
-                var lines = Path.GetExtension(file.File) switch
+                var lines = Path.GetExtension(file.File).ToLowerInvariant() switch
                 {
                     ".docx" => file.ReadDocxAsync(perParagraph, ct),
                     ".xlsx" => file.ReadXlsxAsync(perParagraph, ct),
@@ -208,13 +208,18 @@ public static class DocFileExtensions
             foreach (var row in rows)
             {
                 ct.ThrowIfCancellationRequested();
+                int cellCount = 0;
                 foreach (var cell in row.Elements<Cell>())
                 {
                     AppendCellValue(cell);
                     str.Append('\t');
+                    cellCount++;
                 }
 
-                str.Remove(str.Length - 1, 1);
+                if (cellCount > 0)
+                {
+                    str.Remove(str.Length - 1, 1);
+                }
                 if (perParagraph)
                 {
                     yield return str.ToString();
@@ -240,18 +245,26 @@ public static class DocFileExtensions
             }
 
             string value = cell.CellValue?.InnerText;
-            if (cell.DataType != null && cell.DataType == CellValues.SharedString)
+            if (cell.DataType?.Value == CellValues.SharedString)
             {
                 if (int.TryParse(value, out int index) && sharedStrings != null)
                 {
-                    str.Append(sharedStrings.ElementAt(index).InnerText);
+                    if (index >= 0 && index < sharedStrings.ChildElements.Count)
+                    {
+                        str.Append(sharedStrings.ElementAt(index).InnerText);
+                    }
                 }
+
+                return;
             }
 
-            if (value != null)
+            if (cell.DataType?.Value == CellValues.InlineString)
             {
-                str.Append(value);
+                str.Append(cell.InlineString?.InnerText ?? value);
+                return;
             }
+
+            str.Append(value);
         }
     }
 

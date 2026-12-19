@@ -1,4 +1,4 @@
-﻿using FzLib;
+using FzLib;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -30,14 +30,14 @@ namespace ArchiveMaster.Services
 
         public override Task ExecuteAsync(CancellationToken ct)
         {
-            if (ExecutingFiles == null)
+            string copyMoveText = Config.Copy ? "复制" : "移动";
+            IEnumerable<MatchingFileInfo> files = ExecutingFiles ?? WrongPositionFiles;
+            if (files == null)
             {
-                throw new NullReferenceException($"{nameof(ExecutingFiles)}为空");
+                throw new InvalidOperationException("尚未初始化文件列表");
             }
 
-            string copyMoveText = Config.Copy ? "复制" : "移动";
-            IEnumerable<MatchingFileInfo> files = ExecutingFiles;
-
+            files = files.Where(p => p.IsChecked);
             if (!Config.Copy)
             {
                 files = files.Where(p => !p.RightPosition);

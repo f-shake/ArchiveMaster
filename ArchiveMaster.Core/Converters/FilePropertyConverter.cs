@@ -39,6 +39,7 @@ public class FilePropertyConverter : IValueConverter
             FilePropertyType.Extension => Path.GetExtension(path),
             FilePropertyType.Length => new FileInfo(path).Length,
             FilePropertyType.LengthText => NumberConverter.ByteToFitString(new FileInfo(path).Length),
+            FilePropertyType.LastWriteTime => new FileInfo(path).LastWriteTime,
             _ => throw new ArgumentOutOfRangeException(nameof(PropertyType)),
         };
     }

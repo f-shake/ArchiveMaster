@@ -49,9 +49,12 @@ public static class TextSourceExtensions
                         yield return new DocFilePart(null, source.Text);
                         break;
                     case TextSourceReadUnit.PerParagraph:
-                        foreach (var line in source.Text.SplitLines())
+                        using (StringReader reader = new StringReader(source.Text))
                         {
-                            yield return new DocFilePart(null, line);
+                            while (reader.ReadLine() is { } line)
+                            {
+                                yield return new DocFilePart(null, line);
+                            }
                         }
 
                         break;

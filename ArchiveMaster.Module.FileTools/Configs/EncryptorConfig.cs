@@ -51,8 +51,10 @@ namespace ArchiveMaster.Configs
             {
                 case EncryptorTaskType.Encrypt:
                     CheckDir(RawDir, "未加密目录");
+                    CheckEmpty(EncryptedDir, "加密后目录");
                     break;
                 case EncryptorTaskType.Decrypt:
+                    CheckEmpty(RawDir, "未加密目录");
                     CheckDir(EncryptedDir, "加密后目录");
                     break;
                 default:

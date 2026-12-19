@@ -106,33 +106,9 @@ public class TableTextConverter
         switch (formatType)
         {
             case TableTextType.Csv:
-                // 含引号的字段也要加外层引号，且必须在替换内部引号之前判断
-                bool needsCsvQuotes = str.Contains('"') || str.Contains(',') || str.Contains('\n')
-                    || str.Contains('\r') || str.Contains('\t') || str.Contains(' ');
-                if (str.Contains('"'))
-                {
-                    str = str.Replace("\"", "\"\"");
-                }
-                if (needsCsvQuotes)
-                {
-                    str = $"\"{str}\"";
-                }
-                break;
-
             case TableTextType.TabDelimited:
-                // 对 TabDelimited 特殊字符进行转义（制表符、换行符等）
-                if (str.Contains('\t') || str.Contains('\n') || str.Contains(' '))
-                {
-                    str = $"\"{str}\""; // 如果有制表符或换行符，就加上双引号
-                }
-                break;
-
             case TableTextType.SpaceDelimited:
-                // 对 SpaceDelimited 特殊字符进行转义（空格等）
-                if (str.Contains(' '))
-                {
-                    str = $"\"{str}\""; // 如果有空格，就加上双引号
-                }
+                str = EscapeDelimited(str, formatType);
                 break;
 
             case TableTextType.Html:
@@ -157,12 +133,30 @@ public class TableTextConverter
         return str;
     }
 
+    private static string EscapeDelimited(string value, TableTextType formatType)
+    {
+        bool needsQuotes = formatType switch
+        {
+            TableTextType.Csv => value.IndexOfAny(['"', ',', '\n', '\r', '\t', ' ']) >= 0,
+            TableTextType.TabDelimited => value.IndexOfAny(['"', '\t', '\n', '\r', ' ']) >= 0,
+            TableTextType.SpaceDelimited => value.IndexOfAny(['"', ' ', '\t', '\n', '\r']) >= 0,
+            _ => false
+        };
+        if (!needsQuotes)
+        {
+            return value;
+        }
+
+        return $"\"{value.Replace("\"", "\"\"")}\"";
+    }
+
     private string ConvertToCsv(IEnumerable items, IList<PropertyFieldInfo> properties)
     {
         StringBuilder sb = new StringBuilder();
 
         // 生成表头
-        sb.Append(string.Join(',', properties.Select(p => p.FieldName ?? p.PropertyName)));
+        sb.Append(string.Join(',', properties.Select(p =>
+            EscapeDelimited(p.FieldName ?? p.PropertyName, TableTextType.Csv))));
 
         // 生成数据行：字段之间补逗号，行与行之间补换行，避免行尾残留逗号
         foreach (var item in items)
@@ -230,7 +224,7 @@ public class TableTextConverter
         // 生成表头
         foreach (var prop in properties)
         {
-            sb.Append(prop.FieldName ?? prop.PropertyName);
+            sb.Append(EscapeDelimited(prop.FieldName ?? prop.PropertyName, TableTextType.SpaceDelimited));
             sb.Append(' ');
         }
 
@@ -257,7 +251,7 @@ public class TableTextConverter
         StringBuilder sb = new StringBuilder();
         foreach (var prop in properties)
         {
-            sb.Append(prop.FieldName ?? prop.PropertyName);
+            sb.Append(EscapeDelimited(prop.FieldName ?? prop.PropertyName, TableTextType.TabDelimited));
             sb.Append('\t');
         }
 

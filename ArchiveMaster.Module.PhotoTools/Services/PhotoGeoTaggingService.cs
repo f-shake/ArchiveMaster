@@ -20,29 +20,24 @@ namespace ArchiveMaster.Services
         {
             var doc = XDocument.Load(filePath);
 
-            // 尝试带命名空间查找 <trk>
-            XNamespace ns = "http://www.topografix.com/GPX/1/0";
-            var trk = doc.Root.Element(ns + "trk") ?? doc.Root.Element("trk"); // 如果带命名空间找不到，再尝试不带命名空间
+            // GPX 1.0、1.1 与无命名空间的文件并存，按本地名称查找才能统一兼容。
+            var trk = doc.Root.Elements().FirstOrDefault(p => p.Name.LocalName == "trk");
 
             if (trk == null) return new List<(double, double, DateTime)>();
 
             // 查找 <trkseg>（带/不带命名空间）
-            var trksegElements = trk.Elements(ns + "trkseg").Any()
-                ? trk.Elements(ns + "trkseg")
-                : trk.Elements("trkseg");
+            var trksegElements = trk.Elements().Where(p => p.Name.LocalName == "trkseg");
 
             return trksegElements
                 .SelectMany(seg =>
                 {
                     // 查找 <trkpt>（带/不带命名空间）
-                    var trkptElements = seg.Elements(ns + "trkpt").Any()
-                        ? seg.Elements(ns + "trkpt")
-                        : seg.Elements("trkpt");
+                    var trkptElements = seg.Elements().Where(p => p.Name.LocalName == "trkpt");
 
                     return trkptElements.Select(pt =>
                     {
                         // 查找 <time>（带/不带命名空间）
-                        var timeElement = pt.Element(ns + "time") ?? pt.Element("time");
+                        var timeElement = pt.Elements().FirstOrDefault(p => p.Name.LocalName == "time");
 
                         return (
                             lat: (double)pt.Attribute("lat"),

@@ -1,4 +1,4 @@
-﻿using System.Net.Http.Json;
+using System.Net.Http.Json;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -32,14 +32,14 @@ public class OllamaChatClient(IOllamaAiProvider config) : BaseChatClient<IOllama
                 try
                 {
                     var chunk = JsonSerializer.Deserialize<OllamaStreamChunk>(line);
+                    if (chunk?.Done == true && string.IsNullOrEmpty(chunk.Message?.Content))
+                    {
+                        return null;
+                    }
+
                     if (chunk?.Message?.Content != null)
                     {
                         return chunk.Message.Content;
-                    }
-
-                    if (chunk?.Done == true)
-                    {
-                        return null;
                     }
                 }
                 catch (JsonException)

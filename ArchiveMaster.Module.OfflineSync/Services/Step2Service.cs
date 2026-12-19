@@ -1,4 +1,4 @@
-﻿using ArchiveMaster.Models;
+using ArchiveMaster.Models;
 using ArchiveMaster.ViewModels;
 using System.Collections.Concurrent;
 using System.Collections.ObjectModel;
@@ -100,7 +100,8 @@ namespace ArchiveMaster.Services
                     var sourceFileInfo = new FileInfo(sourceFile);
 
                     if (File.Exists(destFile) && Config.ExportMode != ExportMode.Script &&
-                        destFileInfo.LastWriteTime == sourceFileInfo.LastWriteTime &&
+                        Math.Abs((destFileInfo.LastWriteTime - sourceFileInfo.LastWriteTime).TotalSeconds) <=
+                        Config.MaxTimeToleranceSecond &&
                         (
                             Config.EnableEncryption &&
                             destFileInfo.Length == aes.GetEncryptedFileSize(sourceFileInfo.Length) //加密文件
@@ -502,11 +503,12 @@ namespace ArchiveMaster.Services
             ps1Script.AppendLine($"if ([System.IO.File]::Exists(\"{file.TempName}\")){{");
             ps1Script.AppendLine($"'文件 {ps1SourceName} 已存在'");
             ps1Script.AppendLine($"}}else{{");
-            ps1Script.AppendLine($"'正在复制 {sourceFile}'");
+            ps1Script.AppendLine($"'正在复制 {ps1SourceName}'");
             string sourceFileWithNoWildcards = sourceFile.Replace("`", "``").Replace("[", "`[")
-                .Replace("]", "`]").Replace("?", "`?").Replace("?", "`?");
+                .Replace("]", "`]").Replace("?", "`?").Replace("*", "`*").Replace("'", "''");
+            string destinationName = file.TempName.Replace("'", "''");
             ps1Script.AppendLine(
-                $"Start-BitsTransfer -Source '{sourceFileWithNoWildcards}' -Destination '{file.TempName}' -DisplayName '正在复制文件' -Description '{sourceFile} => {file.TempName}'");
+                $"Start-BitsTransfer -Source '{sourceFileWithNoWildcards}' -Destination '{destinationName}' -DisplayName '正在复制文件' -Description '{ps1SourceName} => {destinationName}'");
             ps1Script.AppendLine($"}}");
         }
 
@@ -527,13 +529,15 @@ namespace ArchiveMaster.Services
             {
                 await aes.EncryptFileAsync(source, destination, progress: progress,
                     cancellationToken: cancellationToken);
-                File.SetLastWriteTimeUtc(destination, File.GetLastWriteTimeUtc(source));
             }
             else
             {
                 await FileCopyHelper.CopyFileAsync(source, destination, progress: progress,
                     cancellationToken: cancellationToken);
             }
+
+            // 补丁是否可跳过依赖修改时间；不能只依赖复制库的默认行为。
+            File.SetLastWriteTimeUtc(destination, File.GetLastWriteTimeUtc(source));
         }
 
         private void FinishScript(StringBuilder batScript, StringBuilder ps1Script)

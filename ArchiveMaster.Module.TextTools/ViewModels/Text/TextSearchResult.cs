@@ -22,6 +22,11 @@ public partial class TextSearchResult : ObservableObject
     [ObservableProperty]
     private HashSet<string> keywords = new HashSet<string>();
 
+    /// <summary>
+    /// 关键词高亮是否忽略大小写。
+    /// </summary>
+    public bool IgnoreCase { get; set; }
+
     [ObservableProperty]
     private string source;
 
@@ -51,6 +56,9 @@ public partial class TextSearchResult : ObservableObject
         {
             var result = new List<InlineItem>();
             var remainingText = Context;
+            StringComparison comparison = IgnoreCase
+                ? StringComparison.OrdinalIgnoreCase
+                : StringComparison.Ordinal;
             var sortedKeywords = Keywords
                 .Where(k => !string.IsNullOrEmpty(k))
                 .OrderByDescending(k => k.Length)
@@ -59,19 +67,19 @@ public partial class TextSearchResult : ObservableObject
             while (!string.IsNullOrEmpty(remainingText))
             {
                 var foundKeyword = sortedKeywords
-                    .FirstOrDefault(k => remainingText.StartsWith(k));
+                    .FirstOrDefault(k => remainingText.StartsWith(k, comparison));
 
                 if (foundKeyword != null)
                 {
                     // 添加加粗的关键词
-                    result.Add(new InlineItem(foundKeyword, true, Brushes.Red));
+                    result.Add(new InlineItem(remainingText[..foundKeyword.Length], true, Brushes.Red));
                     remainingText = remainingText[foundKeyword.Length..];
                 }
                 else
                 {
                     // 添加普通文本
                     var nextKeywordPositions = sortedKeywords
-                        .Select(k => remainingText.IndexOf(k, StringComparison.Ordinal))
+                        .Select(k => remainingText.IndexOf(k, comparison))
                         .Where(pos => pos > 0)
                         .ToList();
 

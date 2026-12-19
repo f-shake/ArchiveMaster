@@ -1,4 +1,4 @@
-﻿using ArchiveMaster.Configs;
+using ArchiveMaster.Configs;
 using ArchiveMaster.ViewModels;
 using System;
 using System.Collections.Generic;
@@ -65,9 +65,15 @@ namespace ArchiveMaster.Services
                     }
 
                     file.IsReadable = true;
+                    if (bitOneCount + bitZeroCount == 0)
+                    {
+                        file.Warn("文件为空");
+                        return;
+                    }
+
                     file.BitOneCount = bitOneCount;
                     file.BitZeroCount = bitZeroCount;
-                    if (bitZeroCount == 0 || 1.0 * bitOneCount / (bitOneCount + bitZeroCount) < 0.01)
+                    if (1.0 * bitOneCount / (bitOneCount + bitZeroCount) < 0.01)
                     {
                         file.Warn("文件中比特位为1的比例小于1%");
                     }

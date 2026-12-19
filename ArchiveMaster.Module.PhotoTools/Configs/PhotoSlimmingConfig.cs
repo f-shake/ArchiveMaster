@@ -195,7 +195,7 @@ namespace ArchiveMaster.Configs
 
             if (!FileNameTemplate.Contains(PhotoSlimmingConfig.FileNamePlaceholder))
             {
-                throw new Exception("文件夹名模板不包含文件夹名占位符");
+                throw new Exception("文件名模板不包含文件名占位符");
             }
 
             // HEIC 专有设置只在输出 HEIC 时才校验：配置里可能留着上一次的取值，

@@ -302,7 +302,7 @@ namespace ArchiveMaster.Services
                             continue;
                         }
 
-                        if (dir1.StartsWith(dir2)) //如果dir2位于dir1的外层，那么dir1就不需要单独删除
+                        if (IsPathInside(dir2, dir1)) //如果dir2位于dir1的外层，那么dir1就不需要单独删除
                         {
                             deletingDirsInThisTopDir.Remove(dir1);
                             break;
@@ -341,7 +341,7 @@ namespace ArchiveMaster.Services
 
         private void Delete(string rootDir, string filePath)
         {
-            if (!filePath.StartsWith(rootDir))
+            if (!IsPathInside(rootDir, filePath))
             {
                 throw new ArgumentException("文件不在目录中");
             }
@@ -354,6 +354,19 @@ namespace ArchiveMaster.Services
                 .Replace('/', GlobalConfigs.Instance.FlattenPathSeparatorReplacement);
             string specialRelativePath = Path.Combine(backupPathDir, relative);
             FileHelper.DeleteByConfig(filePath, "异地备份离线同步", specialRelativePath);
+        }
+
+        /// <summary>
+        /// 判断路径是否严格位于目录内；同时处理 <c>..</c> 和仅名称前缀相同的兄弟目录。
+        /// </summary>
+        private static bool IsPathInside(string directory, string path)
+        {
+            string relative = Path.GetRelativePath(Path.GetFullPath(directory), Path.GetFullPath(path));
+            return relative != "."
+                   && !Path.IsPathRooted(relative)
+                   && relative != ".."
+                   && !relative.StartsWith($"..{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
+                   && !relative.StartsWith($"..{Path.AltDirectorySeparatorChar}", StringComparison.Ordinal);
         }
     }
 }

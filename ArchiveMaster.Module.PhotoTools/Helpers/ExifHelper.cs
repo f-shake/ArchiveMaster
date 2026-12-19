@@ -102,6 +102,11 @@ public static class ExifHelper
             {
                 double lat = ConvertRationalToDouble(latitude.Value, latitudeRef?.Value == "S");
                 double lon = ConvertRationalToDouble(longitude.Value, longitudeRef?.Value == "W");
+                if (lat == 0 && lon == 0)
+                {
+                    return null;
+                }
+
                 return (lat, lon);
             }
 

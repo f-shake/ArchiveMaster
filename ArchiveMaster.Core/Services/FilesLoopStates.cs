@@ -41,7 +41,7 @@ public class FilesLoopStates
 
     public int FileCount
     {
-        get => CanAccessFileCount ? fileCount : throw new ArgumentException("未初始化文件总数，不可调用TotalLength");
+        get => CanAccessFileCount ? fileCount : throw new ArgumentException("未初始化文件总数，不可调用FileCount");
         internal set
         {
             fileCount = value;

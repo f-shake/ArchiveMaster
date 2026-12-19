@@ -57,7 +57,10 @@ namespace ArchiveMaster.Services
                 {
                     int index = s.FileIndex;
                     NotifyMessageAndProgress(index, count, "删除", file);
-                    FileHelper.DeleteByConfig(file.Path, "照片瘦身_需要删除的文件");
+                    if (File.Exists(file.Path) || !Config.ClearAllBeforeRunning)
+                    {
+                        FileHelper.DeleteByConfig(file.Path, "照片瘦身_需要删除的文件");
+                    }
                 }, ct, FilesLoopOptions.Builder().AutoApplyStatus().Build());
                 //第二步：复制
                 TryForFiles(copyingFiles, (file, s) =>

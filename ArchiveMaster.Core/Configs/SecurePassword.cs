@@ -35,6 +35,13 @@ public partial class SecurePassword : ObservableObject
     {
         Password = password;
     }
+
+    partial void OnPasswordChanged(string value)
+    {
+        // 用户已经改写或清空密码，不能再把读取失败时保留的旧密文写回。
+        DecryptionFailed = false;
+    }
+
     public static implicit operator SecurePassword(string password) => new SecurePassword(password);
 
     public static implicit operator string(SecurePassword securePassword) => securePassword.Password;

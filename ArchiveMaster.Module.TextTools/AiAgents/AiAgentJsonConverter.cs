@@ -59,10 +59,14 @@ public class AiAgentListJsonConverter : JsonConverter<List<AiAgentBase>>
             foreach (var prop in props)
             {
                 if (!prop.CanRead || prop.GetMethod == null) continue;
+                bool isJsonIgnored = prop.GetCustomAttribute<JsonIgnoreAttribute>(inherit: true) != null
+                                     || typeof(AiAgentBase).GetProperty(prop.Name)
+                                         ?.GetCustomAttribute<JsonIgnoreAttribute>() != null;
+                if (isJsonIgnored) continue;
 
                 // 只序列化基类属性或者带 AiAgentConfigAttribute 的派生属性
                 bool hasAttribute = prop.GetCustomAttribute<AiAgentConfigAttribute>() != null;
-                if (prop.DeclaringType != typeof(AiAgentBase) || hasAttribute ||
+                if (prop.DeclaringType == typeof(AiAgentBase) || hasAttribute ||
                     prop.Name == nameof(AiAgentBase.ExtraPrompt))
                 {
                     object propValue = prop.GetValue(agent);

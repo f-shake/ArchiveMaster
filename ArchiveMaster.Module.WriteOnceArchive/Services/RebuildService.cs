@@ -51,20 +51,23 @@ namespace ArchiveMaster.Services
                     {
                         throw new Exception($"包内路径不合法（超出目标目录）：{file.RelativePath}");
                     }
-                    if (File.Exists(targetFile))
+                    if (!Config.CheckOnly)
                     {
-                        if (Config.SkipIfExisted)
+                        if (File.Exists(targetFile))
                         {
-                            file.Skip();
-                            return; //continue
+                            if (Config.SkipIfExisted)
+                            {
+                                file.Skip();
+                                return; //continue
+                            }
+                            else
+                            {
+                                FileHelper.DeleteByConfig(targetFile,"动态固存备份_被替换的重建文件");
+                            }
                         }
-                        else
-                        {
-                            FileHelper.DeleteByConfig(targetFile,"动态固存备份_被替换的重建文件");
-                        }
-                    }
 
-                    Directory.CreateDirectory(Path.GetDirectoryName(targetFile));
+                        Directory.CreateDirectory(Path.GetDirectoryName(targetFile));
+                    }
 
                     byte[] hash = null;
                     if (!Config.CheckOnly)

@@ -1,7 +1,7 @@
 ﻿using ArchiveMaster.Models;
 using ArchiveMaster.ViewModels;
 
-public interface IChatClient
+public interface IChatClient : IDisposable
 {
     public string Model { get; }
 

@@ -159,19 +159,22 @@ namespace ArchiveMaster.Services
             if (Config.WithBom.HasValue)
             {
                 var withBom = Config.WithBom.Value;
-                if (encoding.WebName == Encoding.UTF8.WebName)
+                if (encoding.CodePage == Encoding.UTF8.CodePage)
                 {
                     encoding = new UTF8Encoding(withBom);
-                    targetBom = withBom;
                 }
-                else if (encoding.WebName == Encoding.UTF32.WebName)
+                else if (encoding.CodePage is 12000 or 12001)
                 {
-                    encoding = new UTF32Encoding(false, withBom);
-                    targetBom = withBom;
+                    encoding = new UTF32Encoding(encoding.CodePage == 12001, withBom);
+                }
+                else if (encoding.CodePage is 1200 or 1201)
+                {
+                    encoding = new UnicodeEncoding(encoding.CodePage == 1201, withBom);
                 }
             }
 
             targetEncoding = encoding;
+            targetBom = encoding.GetPreamble().Length > 0;
         }
     }
 }

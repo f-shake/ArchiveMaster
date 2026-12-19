@@ -75,7 +75,9 @@ namespace ArchiveMaster.Services
                     throw new Exception($"文件{file.RelativePath}没有标签");
                 }
 
-                if (editableTaggingFile.Tags.Count > 0 || !string.IsNullOrEmpty(editableTaggingFile.Tags.Description))
+                if (editableTaggingFile.Tags.Count > 0
+                    || !string.IsNullOrEmpty(editableTaggingFile.Tags.Description)
+                    || !string.IsNullOrEmpty(editableTaggingFile.Tags.OcrText))
                 {
                     tags.Add(new TaggedPhoto(file.RelativePath, editableTaggingFile.Tags.ToPhotoTags()));
                 }

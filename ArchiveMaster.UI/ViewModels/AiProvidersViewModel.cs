@@ -43,9 +43,20 @@ public partial class AiProvidersViewModel : ObservableObject
     {
         if (SelectedProvider != null)
         {
+            bool deletingDefault = SelectedProvider.IsDefault;
             Providers.Remove(SelectedProvider);
             if (Providers.Count > 0)
             {
+                if (deletingDefault || Providers.All(p => !p.IsDefault))
+                {
+                    foreach (var provider in Providers)
+                    {
+                        provider.IsDefault = false;
+                    }
+
+                    Providers[0].IsDefault = true;
+                }
+
                 SelectedProvider = Providers[0];
             }
         }

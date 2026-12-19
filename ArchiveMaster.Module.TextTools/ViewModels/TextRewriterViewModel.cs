@@ -98,7 +98,7 @@ public partial class TextRewriterViewModel : AiChatViewModelBase<TextRewriterSer
     partial void OnSelectedAiAgentChanged(AiAgentBase value)
     {
         Service.AiAgent = value;
-        Config.SelectedAiAgentTypeName = value.GetType().FullName;
+        Config.SelectedAiAgentTypeName = value?.GetType().FullName;
         AiConversation.Reset();
     }
 }

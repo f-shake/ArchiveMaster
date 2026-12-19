@@ -55,7 +55,7 @@ namespace ArchiveMaster.Services
             if (!string.IsNullOrWhiteSpace(Config.AutoCreateDir))
             {
                 autoCreateDirReplacer = new FilePlaceholderReplacer(Config.AutoCreateDir);
-                if (!argumentsReplacer.HasPattern)
+                if (!autoCreateDirReplacer.HasPattern)
                 {
                     throw new Exception("自动创建目录不包含需要替换的占位符");
                 }

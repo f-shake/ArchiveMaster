@@ -45,7 +45,7 @@ public static class SimpleMarkdownParser
             if (trimmedLine.StartsWith("* ") || trimmedLine.StartsWith("- "))
             {
                 // 模拟列表点
-                yield return new InlineItem(" • ");
+                yield return new InlineItem(" • ", foreground: foreground);
                 content = trimmedLine[2..];
             }
 

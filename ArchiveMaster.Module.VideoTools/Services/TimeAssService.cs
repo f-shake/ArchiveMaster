@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using ArchiveMaster.Configs;
+using ArchiveMaster.Converters;
 using ArchiveMaster.Helpers;
 using ArchiveMaster.ViewModels;
 using ArchiveMaster.ViewModels.FileSystem;
@@ -17,6 +18,11 @@ namespace ArchiveMaster.Services
         public const string ASS_FILE = "Files";
         public const string ASS_FORMAT = "Format";
         public const string ASS_SOFTWARE = "Software=ArchiveMaster";
+
+        private static readonly JsonSerializerOptions MetadataJsonOptions = new()
+        {
+            Converters = { new ColorJsonConverter() }
+        };
 
         public List<TimeAssVideoFileInfo> Files { get; private set; } = new List<TimeAssVideoFileInfo>();
 
@@ -106,8 +112,8 @@ namespace ArchiveMaster.Services
             outputs.AppendLine("[Script Info]")
                 .AppendLine("; " + ASS_SOFTWARE)
                 .AppendLine("; " + ASS_AUTHOR)
-                .AppendLine($"; {ASS_FILE}={JsonSerializer.Serialize(files)}")
-                .AppendLine($"; {ASS_FORMAT}={JsonSerializer.Serialize(format)}")
+                .AppendLine($"; {ASS_FILE}={JsonSerializer.Serialize(files, MetadataJsonOptions)}")
+                .AppendLine($"; {ASS_FORMAT}={JsonSerializer.Serialize(format, MetadataJsonOptions)}")
                 .AppendLine("ScriptType: v4.00+")
                 .AppendLine("Collisions: Normal")
                 .AppendLine("PlayResX: 1920")
@@ -117,7 +123,7 @@ namespace ArchiveMaster.Services
                 .AppendLine(
                     "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding")
                 .AppendLine(
-                    $"Style: Default, Microsoft YaHei, {size}, {c}, {c}, {bc}, &H00000000, {bold}, {italic}, {underline}, 0, 100, 100, 0.00, 0.00, 1, {bw}, 0, {al}, {marginH}, {marginH}, {marginV}, 0")                .AppendLine()
+                    $"Style: Default, {format.Font}, {size}, {c}, {c}, {bc}, &H00000000, {bold}, {italic}, {underline}, 0, 100, 100, 0.00, 0.00, 1, {bw}, 0, {al}, {marginH}, {marginH}, {marginV}, 0").AppendLine()
                 .AppendLine("[Events]")
                 .AppendLine("Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text");
             return outputs;
@@ -139,7 +145,7 @@ namespace ArchiveMaster.Services
 
             string json = match.Groups["Json"].Value;
 
-            var files = JsonSerializer.Deserialize<List<TimeAssVideoFileInfo>>(json);
+            var files = JsonSerializer.Deserialize<List<TimeAssVideoFileInfo>>(json, MetadataJsonOptions);
 
             match = Regex.Match(assText, $@"{ASS_FORMAT}=(?<Json>.+){Environment.NewLine}");
             if (match == null || match.Success == false)
@@ -149,7 +155,7 @@ namespace ArchiveMaster.Services
 
             json = match.Groups["Json"].Value;
 
-            var format = JsonSerializer.Deserialize<TimeAssFormat>(json);
+            var format = JsonSerializer.Deserialize<TimeAssFormat>(json, MetadataJsonOptions);
             return (files, format);
         }
 

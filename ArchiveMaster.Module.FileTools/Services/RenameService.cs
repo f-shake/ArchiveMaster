@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
@@ -188,7 +188,8 @@ public class RenameService(AppConfig appConfig)
         return Config.SearchMode switch
         {
             SearchMode.Contain => name.Contains(Config.SearchPattern, stringComparison),
-            SearchMode.EqualWithExtension => Path.GetExtension(name).Equals(Config.SearchPattern, stringComparison),
+            SearchMode.EqualWithExtension => Path.GetExtension(name).TrimStart('.')
+                .Equals(Config.SearchPattern.TrimStart('.'), stringComparison),
             SearchMode.EqualWithName => Path.GetFileNameWithoutExtension(name)
                 .Equals(Config.SearchPattern, stringComparison),
             SearchMode.Equal => name.Equals(Config.SearchPattern, stringComparison),
@@ -312,11 +313,9 @@ public class RenameService(AppConfig appConfig)
         string name = file.Name;
         string matched = null;
         if (Config.RenameMode is RenameMode.ReplaceMatched or RenameMode.RetainMatched
-            or RenameMode.RetainMatchedExtension)
+            or RenameMode.RetainMatchedExtension or RenameMode.Csharp)
         {
-            matched = Config.SearchMode == SearchMode.Regex
-                ? GetRegex(Config.SearchPattern).Match(name).Value
-                : Config.SearchPattern;
+            matched = GetMatchedText(file);
         }
 
         return Config.RenameMode switch
@@ -330,6 +329,26 @@ public class RenameService(AppConfig appConfig)
             RenameMode.Csharp => await ReplaceCsharp(matched, name, file, replacer.Template),
             _ => throw new ArgumentOutOfRangeException(),
         };
+    }
+
+    private string GetMatchedText(RenameFileInfo file)
+    {
+        string name = Config.SearchPath ? file.Path : file.Name;
+        return Config.SearchMode switch
+        {
+            SearchMode.Contain => GetContainedText(name),
+            SearchMode.EqualWithExtension => Path.GetExtension(name).TrimStart('.'),
+            SearchMode.EqualWithName => Path.GetFileNameWithoutExtension(name),
+            SearchMode.Equal => name,
+            SearchMode.Regex => GetRegex(Config.SearchPattern).Match(name).Value,
+            _ => throw new ArgumentOutOfRangeException()
+        };
+
+        string GetContainedText(string text)
+        {
+            int index = text.IndexOf(Config.SearchPattern, stringComparison);
+            return index < 0 ? Config.SearchPattern : text.Substring(index, Config.SearchPattern.Length);
+        }
     }
 
     private async Task<string> ReplaceCsharp(string matched, string name, RenameFileInfo file, string code)

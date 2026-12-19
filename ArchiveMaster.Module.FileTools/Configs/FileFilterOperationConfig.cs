@@ -40,8 +40,9 @@ namespace ArchiveMaster.Configs
 
         public override void Check()
         {
-            CheckEmpty(SourceDirs, "源程序");
-            if (Type is FileFilterOperationType.Copy or FileFilterOperationType.Move)
+            CheckEmpty(SourceDirs, "源目录");
+            if (Type is FileFilterOperationType.Copy or FileFilterOperationType.Move
+                or FileFilterOperationType.HardLink or FileFilterOperationType.SymbolLink)
             {
                 CheckEmpty(TargetDir, "目标目录");
             }

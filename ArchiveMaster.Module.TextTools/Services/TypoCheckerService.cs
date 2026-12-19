@@ -84,7 +84,7 @@ public class TypoCheckerService(AppConfig appConfig)
     public static List<TypoSegment> SegmentTypos(string rawText, IList<TypoItem> typos)
     {
         //AI的回复中，正确修正后语段，如果一句话中存在多个错误，只会在最后一个修正时全部修正正确。
-        var temp = typos;
+        var temp = typos ?? [];
         typos = new List<TypoItem>();
         foreach (var t in temp)
         {
@@ -101,7 +101,7 @@ public class TypoCheckerService(AppConfig appConfig)
             return segments;
         }
 
-        if (typos == null || typos.Count == 0)
+        if (typos.Count == 0)
         {
             segments.Add(new TypoSegment
             {

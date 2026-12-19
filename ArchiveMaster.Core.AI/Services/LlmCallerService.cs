@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
@@ -16,6 +16,7 @@ public class LlmCallerService
 {
     public LlmCallerService(AiProviderConfig config)
     {
+        ArgumentNullException.ThrowIfNull(config);
         if (string.IsNullOrWhiteSpace(config.Url))
         {
             throw new ArgumentException($"AI提供商{config.Name}的地址为空");
@@ -135,7 +136,7 @@ public class LlmCallerService
         {
             response = await chatClient.GetResponseAsync(messages, options, ct);
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
             throw;
         }
@@ -164,13 +165,38 @@ public class LlmCallerService
         {
             items = chatClient.GetStreamingResponseAsync(messages, options, ct);
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
         catch (Exception ex)
         {
             throw new Exception($"AI模型调用失败（{ex.Message}）", ex);
         }
 
-        await foreach (string item in items)
+        await using IAsyncEnumerator<string> enumerator = items.GetAsyncEnumerator(ct);
+        while (true)
         {
+            bool hasNext;
+            try
+            {
+                hasNext = await enumerator.MoveNextAsync();
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"AI模型调用失败（{ex.Message}）", ex);
+            }
+
+            if (!hasNext)
+            {
+                break;
+            }
+
+            string item = enumerator.Current;
             Debug.Write(item);
             str.Append(item);
             ct.ThrowIfCancellationRequested();

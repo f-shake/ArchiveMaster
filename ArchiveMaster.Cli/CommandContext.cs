@@ -45,7 +45,19 @@ public static class CommandContext
 
     public static AppConfig LoadAppConfig(string profile)
     {
-        Directory.CreateDirectory(profile);
+        try
+        {
+            Directory.CreateDirectory(profile);
+        }
+        catch (IOException ex)
+        {
+            throw new CliException(2, $"无法创建 profile 目录 {profile}：{ex.Message}");
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            throw new CliException(2, $"无法创建 profile 目录 {profile}：{ex.Message}");
+        }
+
         var appConfig = new AppConfig(Path.Combine(profile, "configs.json"));
 
         foreach (IModuleInfo module in BuiltInModules.All)

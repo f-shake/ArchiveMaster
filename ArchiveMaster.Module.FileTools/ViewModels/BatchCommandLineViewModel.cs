@@ -27,6 +27,7 @@ public partial class BatchCommandLineViewModel(ViewModelServices services)
 
     protected override void OnConfigChanged()
     {
+        base.OnConfigChanged();
         Config.PropertyChanged += (s, e) =>
         {
             if (e.PropertyName == nameof(BatchCommandLineConfig.Target))

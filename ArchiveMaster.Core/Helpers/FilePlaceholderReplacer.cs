@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using ArchiveMaster.ViewModels.FileSystem;
 
@@ -134,30 +135,30 @@ public partial class FilePlaceholderReplacer
         Func<string, DateTime> dateGetter)
     {
         var format = DateTimeFormatRegex().Match(placeholder).Groups["arg"].Value;
-        return dateGetter(item.Path).ToString(format);
+        return dateGetter(item.Path).ToString(format, CultureInfo.InvariantCulture);
     }
 
     [GeneratedRegex(@"<Name-(?<Direction>Left|Right)-(?<From>\d+)-(?<Count>\d+)>")]
     private static partial Regex SubNameRegex();
 
-    [GeneratedRegex(@"^<CreatTime-([a-zA-Z\-]+)>$")]
+    [GeneratedRegex(@"^<CreatTime-([^<>]+)>$")]
     private static partial Regex CreateTimeRegex();
 
-    [GeneratedRegex(@"^<CreatTimeUtc-([a-zA-Z\-]+)>$")]
+    [GeneratedRegex(@"^<CreatTimeUtc-([^<>]+)>$")]
     private static partial Regex CreateTimeUtcRegex();
 
-    [GeneratedRegex(@"^<LastAccessTime-([a-zA-Z\-]+)>$")]
+    [GeneratedRegex(@"^<LastAccessTime-([^<>]+)>$")]
     private static partial Regex AccessTimeRegex();
 
-    [GeneratedRegex(@"^<LastAccessTimeUtc-([a-zA-Z\-]+)>$")]
+    [GeneratedRegex(@"^<LastAccessTimeUtc-([^<>]+)>$")]
     private static partial Regex AccessTimeUtcRegex();
 
-    [GeneratedRegex(@"^<LastWriteTime-([a-zA-Z\-]+)>$")]
+    [GeneratedRegex(@"^<LastWriteTime-([^<>]+)>$")]
     private static partial Regex WriteTimeRegex();
 
-    [GeneratedRegex(@"^<LastWriteTimeUtc-([a-zA-Z\-]+)>$")]
+    [GeneratedRegex(@"^<LastWriteTimeUtc-([^<>]+)>$")]
     private static partial Regex WriteTimeUtcRegex();
 
-    [GeneratedRegex(@"<.*-(?<arg>[a-zA-Z\-]+)>")]
+    [GeneratedRegex(@"^<[^-<>]+-(?<arg>[^<>]+)>$")]
     private static partial Regex DateTimeFormatRegex();
 }

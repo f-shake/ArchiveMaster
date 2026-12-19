@@ -51,6 +51,28 @@ public partial class DirStructureSyncViewModel(ViewModelServices services)
         UpdateList();
     }
 
+    partial void OnFilesChanged(ObservableCollection<FileSystem.MatchingFileInfo> oldValue,
+        ObservableCollection<FileSystem.MatchingFileInfo> newValue)
+    {
+        if (oldValue != null)
+        {
+            foreach (var file in oldValue)
+            {
+                file.PropertyChanged -= OnFilePropertyChanged;
+            }
+        }
+
+        if (newValue != null)
+        {
+            foreach (var file in newValue)
+            {
+                file.PropertyChanged += OnFilePropertyChanged;
+            }
+        }
+
+        UpdateCheckedFilesCount();
+    }
+
     [RelayCommand]
     private void SelectAll()
     {
@@ -60,7 +82,20 @@ public partial class DirStructureSyncViewModel(ViewModelServices services)
     [RelayCommand]
     private void SelectNone()
     {
-        Files?.ForEach(p => p.IsChecked = true);
+        Files?.ForEach(p => p.IsChecked = false);
+    }
+
+    private void OnFilePropertyChanged(object sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(FileSystem.SimpleFileInfo.IsChecked))
+        {
+            UpdateCheckedFilesCount();
+        }
+    }
+
+    private void UpdateCheckedFilesCount()
+    {
+        CheckedFilesCount = Files?.Count(p => p.IsChecked) ?? 0;
     }
 
     private void UpdateList()
@@ -91,6 +126,6 @@ public partial class DirStructureSyncViewModel(ViewModelServices services)
         Files = new ObservableCollection<FileSystem.MatchingFileInfo>(files);
         Service.ExecutingFiles = Files;
         FilesCount = Files.Count;
-        CheckedFilesCount = Files.Count(p => p.IsChecked);
+        UpdateCheckedFilesCount();
     }
 }

@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Text;
 using ArchiveMaster.Enums;
 using ArchiveMaster.Events;
@@ -129,29 +129,27 @@ public partial class AiConversation(ViewModelServices services) : ObservableObje
         }
 
         var prompt = new StringBuilder();
-
-        if (!isRegenerating) //重新生成时，不需要获取当前提示词
-        {
-            prompt.AppendLine(isRegenerating ? LastUserMessage.FullText : InputText);
-
-            if (Attachments is { Count: > 0 })
-            {
-                int index = 0;
-                await foreach (var part in Attachments.GetPlainTextAsync(TextSourceReadUnit.PerFile, ct))
-                {
-                    index++;
-                    prompt.AppendLine($"==========以下是第{index}个附件（{part.Source}）==========");
-                    prompt.AppendLine(part.Text);
-                    prompt.AppendLine($"==========第{index}个附件内容结束==========");
-                }
-            }
-        }
-
-
         bool isFirst = LastSystemMessage == null;
-        OnBeginResponse();
         try
         {
+            if (!isRegenerating) //重新生成时，不需要获取当前提示词
+            {
+                prompt.AppendLine(isRegenerating ? LastUserMessage.FullText : InputText);
+
+                if (Attachments is { Count: > 0 })
+                {
+                    int index = 0;
+                    await foreach (var part in Attachments.GetPlainTextAsync(TextSourceReadUnit.PerFile, ct))
+                    {
+                        index++;
+                        prompt.AppendLine($"==========以下是第{index}个附件（{part.Source}）==========");
+                        prompt.AppendLine(part.Text);
+                        prompt.AppendLine($"==========第{index}个附件内容结束==========");
+                    }
+                }
+            }
+
+            OnBeginResponse();
             if (isFirst)
             {
                 var systemPrompt = await Service.GetSystemPromptAsync(ct);
@@ -180,6 +178,10 @@ public partial class AiConversation(ViewModelServices services) : ObservableObje
             };
 
             await Service.CallAiWithStreamAsync(messages, assistantMessage, ct);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            // 用户主动取消不是调用失败，不弹出错误对话框。
         }
         catch (Exception ex)
         {

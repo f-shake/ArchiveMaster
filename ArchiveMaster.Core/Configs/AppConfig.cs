@@ -130,6 +130,11 @@ namespace ArchiveMaster.Configs
             }
             else
             {
+                if (configItem.Config is null)
+                {
+                    configItem.Config = new T();
+                }
+
                 if (configItem.Config is not T)
                 {
                     throw new InvalidCastException(
@@ -249,6 +254,9 @@ namespace ArchiveMaster.Configs
         /// </param>
         public void Initialize(bool applyPendingLoad = true)
         {
+            List<ConfigItem> previousConfigs = configs.ToList();
+            Dictionary<string, string> previousPresets = currentPresets;
+            GlobalConfigs previousGlobals = GlobalConfigs.Instance;
             try
             {
                 if (applyPendingLoad && File.Exists(ConfigPath + NextStartLoadConfigExtension))
@@ -277,12 +285,27 @@ namespace ArchiveMaster.Configs
                 //反序列化两次。第一次时，MasterPassword还没反序列化，导致GlobalConfigs中的SecurePassword类型的属性无法被反序列化。
                 //所以，进行第二次反序列化。
                 //虽然不是合适的解决方案，但能用。
-                GlobalConfigs.Instance = jobj.ContainsKey(JkeyGlobals)
-                    ? (jobj[JkeyGlobals].Deserialize<GlobalConfigs>(JsonOptions) ?? new GlobalConfigs())
-                    : GlobalConfigs.GetEmptyInstance();
-                GlobalConfigs.Instance = jobj.ContainsKey(JkeyGlobals)
-                    ? (jobj[JkeyGlobals].Deserialize<GlobalConfigs>(JsonOptions) ?? new GlobalConfigs())
-                    : GlobalConfigs.GetEmptyInstance();
+                GlobalConfigs DeserializeGlobals()
+                {
+                    GlobalConfigs globals = jobj.ContainsKey(JkeyGlobals)
+                        ? jobj[JkeyGlobals].Deserialize<GlobalConfigs>(JsonOptions)
+                        : null;
+                    if (globals == null)
+                    {
+                        return GlobalConfigs.GetEmptyInstance();
+                    }
+
+                    if (string.IsNullOrWhiteSpace(globals.SpecialDeleteFolderName))
+                    {
+                        globals.SpecialDeleteFolderName =
+                            GlobalConfigs.GetEmptyInstance().SpecialDeleteFolderName;
+                    }
+
+                    return globals;
+                }
+
+                GlobalConfigs.Instance = DeserializeGlobals();
+                GlobalConfigs.Instance = DeserializeGlobals();
 
                 //迁移旧版本配置文件
                 if (!jobj.ContainsKey(JkeyModules) && !jobj.ContainsKey(JkeyGroups))
@@ -323,11 +346,19 @@ namespace ArchiveMaster.Configs
             }
             catch (JsonException ex)
             {
+                configs.Clear();
+                configs.AddRange(previousConfigs);
+                currentPresets = previousPresets;
+                GlobalConfigs.Instance = previousGlobals;
                 Log.Error(ex, "加载配置失败");
                 LoadError = new Exception($"加载配置文件失败（JSON解析错误），将使用默认配置", ex);
             }
             catch (Exception ex)
             {
+                configs.Clear();
+                configs.AddRange(previousConfigs);
+                currentPresets = previousPresets;
+                GlobalConfigs.Instance = previousGlobals;
                 Log.Error(ex, "加载配置失败");
                 LoadError = new Exception($"加载配置文件失败，将使用默认配置", ex);
             }
@@ -574,6 +605,7 @@ namespace ArchiveMaster.Configs
                 {
                     var preset = j[nameof(ConfigItem.Preset)]?.GetValue<string>();
                     var instance = j[nameof(ConfigItem.Config)]?.Deserialize(configMetadata[key].Type, JsonOptions);
+                    instance ??= Activator.CreateInstance(configMetadata[key].Type);
                     configs.Add(new ConfigItem(key, instance, preset, configMetadata[key].Group));
                 }
             }

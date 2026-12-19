@@ -114,7 +114,8 @@ namespace ArchiveMaster.Services
                             Indexes = [p.index],
                             ContextStartIndex = p.index - Config.ContextLength / 2,
                             ContextEndIndex = p.index + Config.ContextLength / 2,
-                            SourceParagraph = docFileLine.Text
+                            SourceParagraph = docFileLine.Text,
+                            IgnoreCase = !Config.UseRegex
                         })
                         .ToList();
 
