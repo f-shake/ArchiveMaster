@@ -85,7 +85,19 @@ BSD 许可：
 `dotnet-project-licenses`、`nuget-license` 等工具对本仓库执行一次生成。
 
 
-四、如何获取相应源码
+四、界面中文字体
+----------------
+
+Android版的界面中文字体回退使用 Noto Sans SC，文件位于
+ArchiveMaster.UI.Android/Fonts/NotoSansSC-VF.ttf。
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
+许可：SIL Open Font License 1.1（许可正文见随程序分发的 OFL.txt）
+来源：https://github.com/google/fonts/tree/main/ofl/notosanssc
+
+仅Android版在Avalonia读取系统Noto CJK字体映射失败时启用该回退字体。
+
+
+五、如何获取相应源码
 --------------------
 
 - 本项目自身的源码：https://github.com/autodotua/ArchiveMaster

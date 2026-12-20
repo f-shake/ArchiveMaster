@@ -60,7 +60,9 @@ public class SimpleFileDataGrid : DataGrid
     protected static readonly FuncValueConverter<bool, double> BoolToOpacityConverter =
         new FuncValueConverter<bool, double>(b => b ? 1.0 : 0.5);
 
-    protected static readonly DateTimeConverter DateTimeConverter = new DateTimeConverter();
+    // FzLib.Avalonia也有同名转换器；此列保留项目原有的显示和ConvertBack语义
+    protected static readonly ArchiveMaster.Converters.DateTimeConverter DateTimeConverter =
+        new ArchiveMaster.Converters.DateTimeConverter();
 
     protected static readonly FileDirLength2StringConverter FileDirLength2StringConverter =
         new FileDirLength2StringConverter();

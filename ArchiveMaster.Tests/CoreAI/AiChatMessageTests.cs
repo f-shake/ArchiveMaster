@@ -157,15 +157,14 @@ public class AiChatMessageTests
     public async Task AssistantMessage_TimerTick_FlushesQueuedChunkBeforeCompletion()
     {
         var message = AiChatMessage.CreateAssistantMessage();
+        var appended = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        message.MessageAppended += (_, _) => appended.TrySetResult(true);
         try
         {
             message.Append("流式片段");
 
-            DateTime deadline = DateTime.UtcNow.AddSeconds(5);
-            while (!message.Inlines.Any(item => item.Text == "流式片段") && DateTime.UtcNow < deadline)
-            {
-                await Task.Delay(20);
-            }
+            // Inlines是UI绑定的可变集合，必须等后台计时器完成追加后再枚举
+            await appended.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
             Assert.False(message.IsFrozen);
             Assert.Contains(message.Inlines, item => item.Text == "流式片段");

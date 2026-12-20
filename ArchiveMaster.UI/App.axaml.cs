@@ -71,6 +71,11 @@ public class App : Application
         {
             Resources.Add("ContentControlThemeFontFamily", new FontFamily("Microsoft YaHei UI"));
         }
+        else if (OperatingSystem.IsAndroid())
+        {
+            // 保持系统无衬线字体，中文缺字由Application中配置的Noto Sans SC回退处理。
+            Resources.Add("ContentControlThemeFontFamily", new FontFamily("sans-serif"));
+        }
         else
         {
             Resources.Add("ContentControlThemeFontFamily", new FontFamily("$Default"));
@@ -109,6 +114,15 @@ public class App : Application
         {
             desktop.Exit += Desktop_Exit;
             SetNewMainWindow(desktop);
+        }
+        else if (ApplicationLifetime is IActivityApplicationLifetime activityPlatform)
+        {
+            activityPlatform.MainViewFactory = () =>
+            {
+                // Activity重建会创建新视图，旧视图仍持有静态缓存的工具面板，直接复用会触发父级冲突
+                Initializer.ClearViewsInstance();
+                return HostServices.GetRequiredService<MainView>();
+            };
         }
         else if (ApplicationLifetime is ISingleViewApplicationLifetime singleViewPlatform)
         {

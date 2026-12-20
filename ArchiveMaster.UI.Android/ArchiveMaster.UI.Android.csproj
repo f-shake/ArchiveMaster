@@ -34,6 +34,16 @@
   </ItemGroup>
 
   <ItemGroup>
+    <AvaloniaResource Include="Fonts\NotoSansSC-VF.ttf" />
+    <AndroidAsset Include="..\THIRD-PARTY-NOTICES.txt">
+      <Link>THIRD-PARTY-NOTICES.txt</Link>
+    </AndroidAsset>
+    <AndroidAsset Include="..\OFL.txt">
+      <Link>OFL.txt</Link>
+    </AndroidAsset>
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Avalonia.Android" />
     <PackageReference Include="Xamarin.AndroidX.Core.SplashScreen" />
   </ItemGroup>

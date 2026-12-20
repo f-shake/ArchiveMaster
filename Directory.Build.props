@@ -6,11 +6,12 @@
     <!--许可：自引入 x265（GPL-2.0-or-later）起由 Apache-2.0 改为 GPLv3，详见 LICENSE.txt 与 THIRD-PARTY-NOTICES.txt-->
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
     <!--Avalonia版本-->
-    <AvaloniaVersion>12.0.2</AvaloniaVersion>
-    <!--FzLib版本-->
-    <FzLibVersion>3.4.0-rc.2</FzLibVersion>
-    <!--是否使用本地最新的FzLib。非开发者本人应当设置为false。-->
+    <AvaloniaVersion>12.2.0</AvaloniaVersion>
+    <!--是否使用本地最新的FzLib。仅在联调本机FzLib仓库时覆盖为true，默认走NuGet。-->
     <UseLocalFzLib>false</UseLocalFzLib>
+    <!--FzLib版本：NuGet包为rc.1，本机FzLib仓库当前发布的是rc.2-->
+    <FzLibVersion Condition="'$(UseLocalFzLib)' == 'true'">3.5.0-rc.2</FzLibVersion>
+    <FzLibVersion Condition="'$(UseLocalFzLib)' != 'true'">3.5.0-rc.1</FzLibVersion>
     <!--是否指定调试时的输出目录，以及指定目录位置-->
     <SpecialOutputDir>true</SpecialOutputDir>
     <OutputDir>C:\CodeTemp</OutputDir>
@@ -28,8 +29,8 @@
     <AvaloniaResource Include="Assets\**"/>
   </ItemGroup>
 
-  <!--使用本地FzLib-->
-  <ItemGroup Condition="'$(Configuration)' == 'Debug' and '$(UseLocalFzLib)' == 'true'">
+  <!--显式启用时Debug与Release均使用本地FzLib-->
+  <ItemGroup Condition="'$(UseLocalFzLib)' == 'true'">
     <Reference Include="FzLib">
       <HintPath>..\..\FzLib\Publish\libs\FzLib.dll</HintPath>
     </Reference>
@@ -39,7 +40,7 @@
   </ItemGroup>
 
   <!--使用Nuget中的FzLib-->
-  <ItemGroup Condition="! ('$(Configuration)' == 'Debug' and '$(UseLocalFzLib)' == 'true')">
+  <ItemGroup Condition="'$(UseLocalFzLib)' != 'true'">
     <PackageReference Include="FzLib"/>
     <PackageReference Include="FzLib.Avalonia"/>
   </ItemGroup>

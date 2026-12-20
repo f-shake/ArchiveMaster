@@ -11,14 +11,12 @@ using Android.Runtime;
 using Android.Views;
 using Android.Widget;
 using ArchiveMaster.Platforms;
-using Avalonia;
 using Avalonia.Android;
 using Avalonia.Controls;
 using Java.Interop;
 using Java.Lang;
 using System;
 using System.Diagnostics;
-using Microsoft.Extensions.DependencyInjection;
 using static Android.Views.View;
 using Environment = Android.OS.Environment;
 using Uri = Android.Net.Uri;
@@ -43,6 +41,8 @@ namespace ArchiveMaster.UI.Android;
 )]
 public class MainActivity : AvaloniaMainActivity, IPermissionService, IBackCommandService, IViewPadding
 {
+    public static MainActivity Instance { get; private set; }
+
     private const int REQUEST_MANAGE_EXTERNAL_STORAGE = 1024;
     private const int REQUEST_READ_AND_WRITE_EXTERNAL_STORAGE = 1025;
 
@@ -116,21 +116,6 @@ public class MainActivity : AvaloniaMainActivity, IPermissionService, IBackComma
         this.backAction = backAction;
     }
 
-    protected override AppBuilder CustomizeAppBuilder(AppBuilder builder)
-    {
-        //throw new NotImplementedException();
-        Initializer.ServiceInitializing += (sender, e) =>
-        {
-            e.Services.AddSingleton<IPermissionService>(this);
-            e.Services.AddSingleton<IBackCommandService>(this);
-            e.Services.AddSingleton<IViewPadding>(this);
-        };
-
-        FileHelper.AndroidExternalFilesDir = GetExternalFilesDir();
-
-        return base.CustomizeAppBuilder(builder);
-    }
-
     protected override void OnActivityResult(int requestCode, [GeneratedEnum] Result resultCode, Intent data)
     {
         base.OnActivityResult(requestCode, resultCode, data);
@@ -157,10 +142,22 @@ public class MainActivity : AvaloniaMainActivity, IPermissionService, IBackComma
 
     protected override void OnCreate(Bundle savedInstanceState)
     {
+        Instance = this;
+        FileHelper.AndroidExternalFilesDir = GetExternalFilesDir();
         base.OnCreate(savedInstanceState);
         Window.SetFlags(WindowManagerFlags.LayoutNoLimits, WindowManagerFlags.LayoutNoLimits);
         Window.ClearFlags(WindowManagerFlags.TranslucentStatus);
         Window.SetStatusBarColor(Color.Transparent);
+    }
+
+    protected override void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+
+        base.OnDestroy();
     }
 
     private string GetExternalFilesDir()
